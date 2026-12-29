@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>document.documentElement.classList.add('js');</script>
 <style>
   :root {
     --night: #3b3452;
@@ -20,7 +21,7 @@
     --mono: 'Space Mono', 'Courier New', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body {
     background: var(--night);
     color: var(--white);
@@ -41,7 +42,7 @@
     padding: 1.25rem 0;
     font-size: .8rem;
   }
-  .nav .brand { font-weight: 700; letter-spacing: .05em; }
+  .nav .brand { font-weight: 700; letter-spacing: .05em; text-decoration: none; }
   .nav ul { list-style: none; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
   .nav a { text-decoration: none; }
   .nav a:hover { color: var(--orange); }
@@ -50,8 +51,7 @@
     padding: .3rem 1rem; border-radius: 999px; font-weight: 700;
   }
   .nav .pill:hover { color: var(--night-deep); background: #ffbf5e; }
-  .nav.on-light { color: var(--night-deep); }
-  .nav.on-light a:hover { color: var(--violet); }
+  .site-nav { position: sticky; top: 0; z-index: 100; background: var(--night-deep); box-shadow: 0 2px 12px rgba(0,0,0,.25); }
  
   /* ---------- Titres avec écho contouré ---------- */
   .echo { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .82; }
@@ -100,11 +100,13 @@
   /* ---------- Moi ---------- */
   .moi { background: var(--lavender); color: var(--night-deep); padding-bottom: 6rem; position: relative; }
   .moi-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: start; padding-top: 2.5rem; }
-  .moi h1 {
+  .moi h2.welcome {
     font-family: var(--display); font-weight: 700; color: var(--violet);
     font-size: clamp(1.5rem, 3.4vw, 2.3rem); line-height: 1.25; margin-bottom: 1.5rem;
   }
   .moi p { max-width: 46ch; font-size: .88rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  .pills .linkedin-pill { margin-top: 0; }
   .linkedin-pill {
     display: inline-flex; align-items: center; gap: .6rem;
     margin-top: 1.75rem; padding: .55rem 1.1rem;
@@ -172,7 +174,27 @@
   .interests { margin-top: 3.5rem; text-align: center; }
   .interests .h2 { margin-bottom: 1.5rem; }
   .interests ul { list-style: none; display: flex; justify-content: center; gap: 2rem 3rem; flex-wrap: wrap; }
-  .interests li { width: 92px; font-size: .74rem; }
+  .interests li { width: 92px; font-size: .74rem; position: relative; cursor: default; }
+  .interests li:focus-visible { outline-offset: 6px; border-radius: .5rem; }
+  .interests .bubble {
+    position: absolute; left: 50%; bottom: calc(100% + .7rem);
+    transform: translateX(-50%) translateY(4px);
+    width: max-content; max-width: min(230px, 70vw);
+    background: var(--lavender); color: var(--night-deep);
+    border-radius: .8rem; padding: .7rem .9rem;
+    font-size: .72rem; line-height: 1.5; text-align: left;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease; z-index: 20;
+  }
+  .interests .bubble::after {
+    content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px;
+    border: 7px solid transparent; border-top-color: var(--lavender);
+  }
+  .interests .bubble:empty { display: none; }
+  .interests li:hover .bubble, .interests li:focus-visible .bubble {
+    opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
+  }
   .interests i { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto .5rem; border-radius: 50%; background: var(--lavender); color: var(--violet); font-size: 1.5rem; }
  
   .seek {
@@ -214,6 +236,10 @@
   .card a { color: var(--violet); }
   .card.doing { box-shadow: 6px 6px 0 var(--white); }
   .card .links { margin-top: .5rem; font-weight: 400; font-size: .72rem; }
+  .card .card-title { display: block; font-size: .85rem; margin-bottom: .35rem; }
+  .card .card-desc { font-weight: 400; font-size: .72rem; line-height: 1.5; }
+  .card .tags { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; margin-top: .6rem; }
+  .card .tags li { background: var(--night-deep); color: var(--white); border-radius: 999px; padding: .1rem .65rem; font-size: .66rem; font-weight: 400; }
  
   /* ---------- Contact ---------- */
   .contact { background: var(--night); padding: 4rem 0 0; overflow: hidden; }
@@ -254,32 +280,87 @@
     .contact-left { text-align: center; }
     .contact-left .photo { margin-inline: auto; }
   }
+  /* ---------- Bulles de description des projets (appareils avec survol) ---------- */
+  @media (hover: hover) {
+    .card { position: relative; }
+    .card .card-desc {
+      position: absolute; left: 0; right: 0; bottom: calc(100% + .8rem);
+      background: var(--night); color: var(--white); text-align: left;
+      border: 2px solid var(--orange); border-radius: .8rem; padding: .75rem .95rem;
+      font-size: .72rem; line-height: 1.5; box-shadow: 0 10px 24px rgba(0,0,0,.4);
+      opacity: 0; transform: translateY(4px); pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease; z-index: 30;
+    }
+    .card .card-desc::after {
+      content: ""; position: absolute; left: 50%; top: 100%; width: 12px; height: 12px;
+      background: var(--night); border-right: 2px solid var(--orange); border-bottom: 2px solid var(--orange);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .card:hover .card-desc, .card:focus-visible .card-desc { opacity: 1; transform: none; }
+  }
+
+  /* ---------- Effets doux (lents, sans clignotement) ---------- */
+  .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+  .js .reveal.in { opacity: 1; transform: none; }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .hero-title { animation: hero-in .9s ease both; }
+  .hero-photo { animation: hero-in 1s ease .15s both; }
+  .nav ul a:not(.pill) {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+    padding-bottom: 2px; transition: background-size .3s ease, color .2s ease;
+  }
+  .nav ul a:not(.pill):hover { background-size: 100% 2px; }
+  .nav .pill, .linkedin-pill, button { transition: transform .25s ease, background-color .25s ease, color .25s ease; }
+  .nav .pill:hover, .linkedin-pill:hover { transform: translateY(-2px); }
+  .card { transition: transform .3s ease; }
+  .card:hover { transform: translateY(-4px); }
+  .thumb img { transition: transform .6s ease; }
+  .card:hover .thumb img { transform: scale(1.04); }
+  .card .tags li { transition: background-color .25s ease; }
+  .card:hover .tags li { background: var(--violet); }
+  .interests i { transition: transform .3s ease, background-color .3s ease; }
+  .interests li:hover i, .interests li:focus-visible i { transform: translateY(-3px) scale(1.06); background: var(--orange); }
+  .chips li { transition: background-color .25s ease; }
+  .chips li:hover { background: rgba(245,168,58,.15); }
+  .edu-item .star, .xp-item .fa-star { transition: transform .4s ease; }
+  .edu-item:hover .star, .xp-item:hover > .fa-star { transform: rotate(20deg) scale(1.15); }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .chevron { animation: none; }
+    .hero-title, .hero-photo { animation: none; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .nav ul a:not(.pill), .nav .pill, .linkedin-pill, button, .card, .thumb img, .interests i, .chips li, .edu-item .star, .xp-item .fa-star { transition: none; }
+    .card .card-desc { transition: none; transform: none; }
+    .card:hover, .card:hover .thumb img, .nav .pill:hover, .linkedin-pill:hover,
+    .interests li:hover i, .edu-item:hover .star, .xp-item:hover > .fa-star { transform: none; }
   }
 </style>
 </head>
 <body>
  
-<!-- ================= HERO ================= -->
-<header class="hero" id="accueil">
+<!-- ================= NAVIGATION ================= -->
+<nav class="site-nav" aria-label="Navigation principale">
   <div class="wrap">
-    <nav class="nav" aria-label="Navigation principale">
-      <span class="brand">OBIANG.N Daniela.M</span>
+    <div class="nav">
+      <a class="brand" href="#accueil">OBIANG.N Daniela.M</a>
       <ul>
         <li><a href="#moi">Moi</a></li>
         <li><a href="#parcours">Parcours</a></li>
         <li><a href="#projets">Projets</a></li>
         <li><a class="pill" href="#contact">Échangeons</a></li>
       </ul>
-    </nav>
+    </div>
+  </div>
+</nav>
  
-    <h2 class="echo hero-title" aria-label="Portfolio">
+<!-- ================= HERO ================= -->
+<header class="hero" id="accueil">
+  <div class="wrap">
+    <h1 class="echo hero-title" aria-label="Portfolio">
       <span class="l1" aria-hidden="true">Portfolio</span>
       <span class="l2" aria-hidden="true">Portfolio</span>
       <span class="l3" aria-hidden="true">Portfolio</span>
-    </h2>
+    </h1>
  
     <div class="hero-stage">
       <div class="hero-photo">
@@ -299,36 +380,30 @@
 <!-- ================= MOI ================= -->
 <section class="moi" id="moi">
   <div class="wrap">
-    <nav class="nav on-light" aria-label="Navigation secondaire">
-      <span class="brand">OBIANG.N Daniela.M</span>
-      <ul>
-        <li><a href="#moi">Moi</a></li>
-        <li><a href="#parcours">Parcours</a></li>
-        <li><a href="#projets">Projets</a></li>
-        <li><a class="pill" href="#contact">Échangeons</a></li>
-      </ul>
-    </nav>
- 
     <div class="moi-grid">
       <div>
-        <h1>Bienvenue,<br>Moi c'est Daniela</h1>
+        <h2 class="welcome">Bienvenue,<br>Moi c'est Daniela</h2>
         <p>Je suis quelqu'un qui avance avec curiosité, avec l'envie de comprendre et de créer. J'ai toujours eu ce besoin d'explorer, de toucher à plusieurs domaines, de ne pas me limiter à une seule case. L'informatique, l'écriture, l'éloquence, le design, la data, l'IA… ce sont des univers qui me fascinent.</p>
-        <p class="seek"><b>Je recherche un stage en informatique.</b><br>Durée : 4 mois, à partir de mai 2027.</p>
-        <p class="seek"><b>Je suis en parrallèle à la recherche d'une alternance.</b><br>Durée : 24 à 32 mois selon l'établissement, à partir de septembre 2027.</p>
-        <a class="linkedin-pill" href="https://linkedin.com/in/daniela-obiang-ndong"><i class="fab fa-linkedin"></i> linkedin.com/in/daniela-obiang-ndong</a>
+        <p class="seek"><b>Je recherche un stage en informatique.</b><br>Durée : 16 semaines, du 10 mai à la semaine du 30 août 2027.</p>
+        <p class="seek"><b>Je suis en parallèle à la recherche d'une alternance.</b><br>Durée : 24 à 32 mois selon l'établissement, à partir de septembre 2027.</p>
+        <div class="pills">
+          <a class="linkedin-pill" href="https://linkedin.com/in/daniela-obiang-ndong" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> linkedin.com/in/daniela-obiang-ndong</a>
+          <a class="linkedin-pill" href="CV_Daniela_OBIANG_NDONG.pdf" download><i class="fa-solid fa-download"></i> Télécharger mon CV (PDF)</a>
+        </div>
       </div>
  
       <div class="moi-visual">
         <div class="arch">
           <img src="photo-moi.jpg" alt="Daniela souriante" onerror="this.style.display='none'">
         </div>
-        <div class="badge">Étudiante en 3e année<br>Science de l'ingénieur en informatique</div>
+        <div class="badge">Étudiante en 3e année<br>Bachelor BESTm, Sciences, Technologies et Informatique</div>
         <div class="contact-card">
           <h2>Contact</h2>
           <p><i class="fas fa-map-marker-alt"></i> Villiers-sur-Marne, France</p>
-          <p><i class="fas fa-envelope"></i> <a href="mailto:danielandong@icloud.com">danielandong@icloud.com</a></p>
+          <p><i class="fas fa-envelope"></i> <a href="mailto:obiangndongdanielamylene@gmail.com">obiangndongdanielamylene@gmail.com</a></p>
+          <p><i class="fas fa-phone"></i> <a href="tel:+33609812964">+33 6 09 81 29 64</a></p>
           <p><i class="fab fa-github"></i> <a href="https://github.com/ONDM-code">github.com/ONDM-code</a></p>
-          <p><i class="fa-solid fa-earth-europe"></i> Mobilité : Europe hors France</p>
+          <p><i class="fa-solid fa-earth-europe"></i> Mobilité : Île-de-France, France ou Europe</p>
         </div>
       </div>
     </div>
@@ -351,7 +426,7 @@
         <div class="edu-item">
           <i class="fa-solid fa-star star"></i>
           <div class="years">2024<br>2027</div>
-          <div><strong>Bachelor pluridisciplinaire</strong>Économie, sciences, technologie et multimédia<br><span>ESIEE Paris, Noisy-le-Grand, France</span></div>
+          <div><strong>Bachelor BESTm</strong>Sciences, Technologies et Informatique<br><span>ESIEE Paris, Noisy-le-Grand, France</span></div>
         </div>
         <div class="edu-item">
           <i class="fa-solid fa-star star"></i>
@@ -377,22 +452,23 @@
         <h3 class="h2">Compétences techniques</h3>
         <div class="skills-cols">
           <div>
-            <h4>Création et design</h4>
-            <ul class="chips soft"><li>Figma</li><li>Canva</li><li>CapCut</li></ul>
+            <h4>Systèmes et réseaux</h4>
+            <ul class="chips"><li>Linux</li><li>TCP/IP</li><li>IAM (gestion des accès)</li></ul>
+            <ul class="chips soft"><li>Infrastructure informatique (connaissances)</li></ul>
           </div>
           <div>
-            <h4>Développement et web</h4>
-            <ul class="chips"><li>HTML</li><li>CSS</li><li>Python</li><li>C</li><li>Visual Studio Code</li></ul>
+            <h4>Développement et data</h4>
+            <ul class="chips"><li>Python</li><li>C</li><li>Java</li><li>HTML</li><li>CSS</li></ul>
             <p class="chips-note">Notions de base :</p>
             <ul class="chips soft"><li>SQL</li><li>PHP</li></ul>
           </div>
           <div>
-            <h4>Outils et collaboration</h4>
-            <ul class="chips soft"><li>Git</li><li>GitHub</li><li>Trello</li><li>Asana</li><li>Miro</li><li>Milanote</li></ul>
+            <h4>Outils et hardware</h4>
+            <ul class="chips soft"><li>Git</li><li>GitHub</li><li>Microélectronique</li><li>Visual Studio Code</li></ul>
           </div>
           <div>
-            <h4>Bureautique</h4>
-            <ul class="chips soft"><li>Microsoft 365</li><li>Infrastructure informatique (connaissances)</li></ul>
+            <h4>Design et collaboration</h4>
+            <ul class="chips soft"><li>Figma</li><li>Canva</li><li>CapCut</li><li>Trello</li><li>Asana</li><li>Miro</li><li>Milanote</li><li>Microsoft 365</li></ul>
           </div>
         </div>
       </div>
@@ -413,7 +489,7 @@
         </div>
         <div class="xp-item">
           <i class="fa-solid fa-star"></i>
-          <div class="date">Oct. 2025<br>juil. 2026</div>
+          <div class="date">Oct. 2025<br>juin 2026</div>
           <div><strong>Bénévole en design graphique</strong>Projet Coeurious, à distance
             <ul>
               <li>Création de supports visuels pour la communication du projet</li>
@@ -451,20 +527,21 @@
           <h3 class="h2">Langues</h3>
           <div class="langs-row">
             <div><b>Français</b><span>Langue natale</span></div>
-            <div><b>Anglais</b><span>B1, intermédiaire</span></div>
-            <div><b>Espagnol</b><span>A2, basique</span></div>
+            <div><b>Anglais</b><span>B2</span></div>
+            <div><b>Espagnol</b><span>A2</span></div>
+            <div><b>Chinois</b><span>Débutant</span></div>
           </div>
         </div>
  
         <div class="interests">
           <h3 class="h2">Centres d'intérêts</h3>
           <ul>
-            <li><i class="fa-solid fa-language"></i>Langues</li>
-            <li><i class="fa-solid fa-music"></i>Musique</li>
-            <li><i class="fa-solid fa-pen-nib"></i>Écriture</li>
-            <li><i class="fa-solid fa-book-open"></i>Littérature et art</li>
-            <li><i class="fa-solid fa-utensils"></i>Cuisine</li>
-            <li><i class="fa-solid fa-hand-holding-heart"></i>Bénévolat</li>
+            <li tabindex="0"><i class="fa-solid fa-language" aria-hidden="true"></i>Langues<span class="bubble" role="tooltip"></span></li>
+            <li tabindex="0"><i class="fa-solid fa-music" aria-hidden="true"></i>Musique<span class="bubble" role="tooltip"></span></li>
+            <li tabindex="0"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>Écriture<span class="bubble" role="tooltip"></span></li>
+            <li tabindex="0"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Littérature et art<span class="bubble" role="tooltip"></span></li>
+            <li tabindex="0"><i class="fa-solid fa-utensils" aria-hidden="true"></i>Cuisine<span class="bubble" role="tooltip"></span></li>
+            <li tabindex="0"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>Bénévolat<span class="bubble" role="tooltip"></span></li>
           </ul>
         </div>
  
@@ -478,6 +555,9 @@
             <li>Curiosité intellectuelle</li>
             <li>Esprit d'équipe</li>
             <li>Sens du relationnel</li>
+            <li>Travail collaboratif à distance</li>
+            <li>Accueil et orientation du public</li>
+            <li>Prise en charge de demandes spécifiques</li>
           </ul>
         </div>
       </div>
@@ -496,42 +576,76 @@
  
     <h3 class="group-title">En cours</h3>
     <div class="cards">
-      <article class="card doing">
-        <div class="thumb"><img src="coeurious.png" alt="" onerror="this.remove()"><i class="fa-solid fa-bolt"></i></div>
-        Publications des articles du blog &amp; aide campagnes sur les RS
-        <div class="links"><a href="#">Facebook</a> · <a href="#">Instagram</a> · <a href="#">LinkedIn</a></div>
+      <article tabindex="0" class="card doing">
+        <div class="thumb"><i class="fa-solid fa-universal-access"></i></div>
+        <strong class="card-title">Projet HAL</strong>
+        <p class="card-desc">Site pour trouver des lieux accessibles en France, avec des profils moteur, visuel, auditif et cognitif. Je transforme la maquette en site dynamique.</p>
+        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Figma</li></ul>
       </article>
-    </div>
- 
-    <h3 class="group-title">2025</h3>
-    <div class="cards">
-      <article class="card">
-        <div class="thumb"><img src="jeu-textuel.png" alt="" onerror="this.remove()"><i class="fa-solid fa-book-skull"></i></div>
-        Création d'un jeu d'aventure textuel narratif
+      <article tabindex="0" class="card doing">
+        <div class="thumb"><i class="fa-solid fa-microphone-lines"></i></div>
+        <strong class="card-title">Projet conférence avec MaVeilleIA</strong>
+        <p class="card-desc">Projet d'équipe à l'ESIEE Paris : prospection d'organismes pour une conférence organisée avec MaVeilleIA.</p>
+        <ul class="tags"><li>Prospection</li><li>Gestion de projet</li><li>Travail d'équipe</li></ul>
       </article>
-      <article class="card">
-        <div class="thumb"><img src="quiz-stem.png" alt="" onerror="this.remove()"><i class="fa-solid fa-circle-question"></i></div>
-        Création de quiz de sensibilisation à la féminisation des enseignements STEM
+      <article tabindex="0" class="card doing">
+        <div class="thumb"><i class="fa-solid fa-dungeon"></i></div>
+        <strong class="card-title">Jeu d'aventure « Descartes Down »</strong>
+        <p class="card-desc">Jeu d'aventure en Java : je conçois les classes du jeu (Game, Room, Parser, Command) en programmation orientée objet.</p>
+        <ul class="tags"><li>Java</li><li>POO</li><li>BlueJ</li></ul>
       </article>
     </div>
  
     <h3 class="group-title">2026</h3>
     <div class="cards">
-      <article class="card">
-        <div class="thumb"><img src="sonometre.png" alt="" onerror="this.remove()"><i class="fa-solid fa-microchip"></i></div>
-        Création d'un sonomètre à indicateur de niveau par allumage de LEDs
+      <article tabindex="0" class="card">
+        <div class="thumb"><img src="dashboard.png" alt="Capture du dashboard de laboratoire" onerror="this.remove()"><i class="fa-solid fa-chart-line"></i></div>
+        <strong class="card-title">Dashboard de laboratoire</strong>
+        <p class="card-desc">Création d'un dashboard pour laboratoire et analyse de données.</p>
+        <div class="links"><a href="dashboard.png" target="_blank" rel="noopener">Voir la capture</a></div>
       </article>
-      <article class="card doing">
-        <div class="thumb"><img src="dashboard.png" alt="" onerror="this.remove()"><i class="fa-solid fa-chart-line"></i></div>
-        Création d'un dashboard pour laboratoire &amp; analyse de données
+      <article tabindex="0" class="card">
+        <div class="thumb"><img src="sonometre.png" alt="Photo du sonomètre à LEDs" onerror="this.remove()"><i class="fa-solid fa-microchip"></i></div>
+        <strong class="card-title">Sonomètre à LEDs</strong>
+        <p class="card-desc">Création d'un sonomètre dont le niveau sonore s'affiche en allumant des LEDs.</p>
+        <ul class="tags"><li>Microélectronique</li><li>LEDs</li></ul>
+        <div class="links"><a href="sonometre.png" target="_blank" rel="noopener">Voir le support visuel</a></div>
       </article>
-      <article class="card">
-        <div class="thumb"><img src="bibliotheque.png" alt="" onerror="this.remove()"><i class="fa-solid fa-book"></i></div>
-        Création d'un gestionnaire de bibliothèque avec une base de données locale
+      <article tabindex="0" class="card">
+        <div class="thumb"><img src="bibliotheque.png" alt="Capture du gestionnaire de bibliothèque" onerror="this.remove()"><i class="fa-solid fa-book"></i></div>
+        <strong class="card-title">Gestionnaire de bibliothèque</strong>
+        <p class="card-desc">Application en ligne de commande pour gérer livres, membres et emprunts, avec détection des retards et sauvegarde dans des fichiers.</p>
+        <ul class="tags"><li>C</li><li>Sauvegarde locale</li></ul>
+        <div class="links"><a href="https://github.com/ONDM-code/G-lib" target="_blank" rel="noopener">Dépôt GitHub</a></div>
       </article>
-      <article class="card">
-        <div class="thumb"><img src="evenements.png" alt="" onerror="this.remove()"><i class="fa-solid fa-calendar-days"></i></div>
-        Création d'un gestionnaire d'événements lié à une base de données externe
+      <article tabindex="0" class="card">
+        <div class="thumb"><img src="evenements.png" alt="Capture du gestionnaire d'événements" onerror="this.remove()"><i class="fa-solid fa-calendar-days"></i></div>
+        <strong class="card-title">Gestionnaire d'événements</strong>
+        <p class="card-desc">Application web « Uni Events » : publier, planifier et s'inscrire aux événements du campus, reliée à une base de données externe.</p>
+        <ul class="tags"><li>HTML</li><li>SQL</li><li>Supabase</li></ul>
+        <div class="links"><a href="https://github.com/ONDM-code/Campus-events" target="_blank" rel="noopener">Dépôt GitHub</a></div>
+      </article>
+      <article tabindex="0" class="card">
+        <div class="thumb"><img src="coeurious.png" alt="Logo du projet Coeurious" onerror="this.remove()"><i class="fa-solid fa-bolt"></i></div>
+        <strong class="card-title">Projet Coeurious</strong>
+        <p class="card-desc">Bénévolat en design graphique : supports visuels, identité visuelle, publication d'articles de blog et aide aux campagnes sur les réseaux sociaux. Terminé en juin 2026.</p>
+        <ul class="tags"><li>Design graphique</li><li>Réseaux sociaux</li></ul>
+      </article>
+    </div>
+ 
+    <h3 class="group-title">2025</h3>
+    <div class="cards">
+      <article tabindex="0" class="card">
+        <div class="thumb"><img src="jeu-textuel.png" alt="Capture du jeu d'aventure textuel" onerror="this.remove()"><i class="fa-solid fa-book-skull"></i></div>
+        <strong class="card-title">Jeu d'aventure textuel narratif</strong>
+        <p class="card-desc">« CodeBreaker » : une aventure dans une ville futuriste contrôlée par une intelligence artificielle.</p>
+        <ul class="tags"><li>Python</li></ul>
+        <div class="links"><a href="https://github.com/ONDM-code/TBA" target="_blank" rel="noopener">Dépôt GitHub</a></div>
+      </article>
+      <article tabindex="0" class="card">
+        <div class="thumb"><img src="quiz-stem.png" alt="Capture du quiz STEM" onerror="this.remove()"><i class="fa-solid fa-circle-question"></i></div>
+        <strong class="card-title">Quiz de sensibilisation STEM</strong>
+        <p class="card-desc">Création de quiz de sensibilisation à la féminisation des enseignements STEM.</p>
       </article>
     </div>
   </div>
@@ -557,20 +671,63 @@
       <label for="message">Laissez un message*</label>
       <textarea id="message" name="message" required></textarea>
       <button type="submit">Envoyer</button>
-      <p class="foot">Ce message s'ouvrira dans votre application e-mail.</p>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+      <p class="foot" id="form-status" role="status"></p>
     </form>
   </div>
 </section>
  
 <script>
-  // Sans serveur : le formulaire ouvre le client mail avec le message pré-rempli.
-  document.getElementById('contact-form').addEventListener('submit', function (e) {
+  // Formulaire de contact : envoi direct depuis la page, sans ouvrir d'application e-mail.
+  // Colle ici l'adresse de ton formulaire Formspree (https://formspree.io), par exemple
+  // 'https://formspree.io/f/xxxxxxxx'. Tant qu'elle est vide, le formulaire ne peut pas envoyer.
+  var ENDPOINT = '';
+  var MAIL = 'obiangndongdanielamylene@gmail.com';
+  var form = document.getElementById('contact-form');
+  var statusEl = document.getElementById('form-status');
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = e.target;
-    var body = f.message.value + '\n\n— ' + f.nom.value + ' (' + f.email.value + ')';
-    window.location.href = 'mailto:obiangndongdanielamylene@gmail.com?subject=' +
-      encodeURIComponent(f.objet.value) + '&body=' + encodeURIComponent(body);
+    if (!ENDPOINT) {
+      statusEl.textContent = "Le formulaire n'est pas encore activé. Écrivez-moi à " + MAIL + '.';
+      return;
+    }
+    var btn = form.querySelector('button');
+    btn.disabled = true;
+    statusEl.textContent = 'Envoi en cours…';
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) })
+      .then(function (res) {
+        if (!res.ok) { throw new Error('envoi'); }
+        form.reset();
+        statusEl.textContent = 'Merci, votre message a bien été envoyé.';
+      })
+      .catch(function () {
+        statusEl.textContent = "L'envoi a échoué. Écrivez-moi directement à " + MAIL + '.';
+      })
+      .then(function () { btn.disabled = false; });
   });
+</script>
+<script>
+  // Apparition douce des blocs au défilement (désactivée si le visiteur réduit les animations).
+  (function () {
+    var sel = '.section-title, .group-title, .edu-item, .xp-item, .skills-cols > div, .langs, .interests, .atouts, .card';
+    var els = document.querySelectorAll(sel);
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !('IntersectionObserver' in window)) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var t = en.target;
+          t.classList.add('in'); io.unobserve(t);
+          setTimeout(function () { t.classList.remove('reveal', 'in'); t.style.transitionDelay = ''; }, 1100);
+        }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el, i) {
+      el.classList.add('reveal');
+      el.style.transitionDelay = ((i % 4) * 80) + 'ms';
+      io.observe(el);
+    });
+  })();
 </script>
 </body>
 </html>
